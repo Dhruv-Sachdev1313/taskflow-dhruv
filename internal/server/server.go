@@ -3,12 +3,12 @@ package server
 import (
 	"fmt"
 	"net/http"
-	"os"
 	"strconv"
 	"time"
 
 	_ "github.com/joho/godotenv/autoload"
 
+	"github.com/Dhruv-Sachdev1313/taskflow-Dhruv/internal/configs"
 	"github.com/Dhruv-Sachdev1313/taskflow-Dhruv/internal/database"
 )
 
@@ -18,12 +18,17 @@ type Server struct {
 	db database.Service
 }
 
-func NewServer() *http.Server {
-	port, _ := strconv.Atoi(os.Getenv("PORT"))
+func NewServer(cfg *configs.Config) *http.Server {
+	port, _ := strconv.Atoi(cfg.Port)
+	db := database.New(cfg)
+
+	// Run database migrations on startup
+	database.RunMigrations(db.GetDB())
+
 	NewServer := &Server{
 		port: port,
 
-		db: database.New(),
+		db: db,
 	}
 
 	// Declare Server config

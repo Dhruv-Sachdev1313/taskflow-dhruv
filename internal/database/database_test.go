@@ -6,10 +6,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Dhruv-Sachdev1313/taskflow-Dhruv/internal/configs"
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/modules/postgres"
 	"github.com/testcontainers/testcontainers-go/wait"
 )
+
+var testCfg *configs.Config
 
 func mustStartPostgresContainer() (func(context.Context, ...testcontainers.TerminateOption) error, error) {
 	var (
@@ -33,10 +36,6 @@ func mustStartPostgresContainer() (func(context.Context, ...testcontainers.Termi
 		return nil, err
 	}
 
-	database = dbName
-	password = dbPwd
-	username = dbUser
-
 	dbHost, err := dbContainer.Host(context.Background())
 	if err != nil {
 		return dbContainer.Terminate, err
@@ -47,8 +46,14 @@ func mustStartPostgresContainer() (func(context.Context, ...testcontainers.Termi
 		return dbContainer.Terminate, err
 	}
 
-	host = dbHost
-	port = dbPort.Port()
+	testCfg = &configs.Config{
+		DBHost:     dbHost,
+		DBPort:     dbPort.Port(),
+		DBDatabase: dbName,
+		DBUsername: dbUser,
+		DBPassword: dbPwd,
+		DBSchema:   "public",
+	}
 
 	return dbContainer.Terminate, err
 }
@@ -67,14 +72,14 @@ func TestMain(m *testing.M) {
 }
 
 func TestNew(t *testing.T) {
-	srv := New()
+	srv := New(testCfg)
 	if srv == nil {
 		t.Fatal("New() returned nil")
 	}
 }
 
 func TestHealth(t *testing.T) {
-	srv := New()
+	srv := New(testCfg)
 
 	stats := srv.Health()
 
@@ -92,7 +97,7 @@ func TestHealth(t *testing.T) {
 }
 
 func TestClose(t *testing.T) {
-	srv := New()
+	srv := New(testCfg)
 
 	if srv.Close() != nil {
 		t.Fatalf("expected Close() to return nil")
