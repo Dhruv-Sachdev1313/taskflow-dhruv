@@ -9,6 +9,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/Dhruv-Sachdev1313/taskflow-Dhruv/internal/configs"
 	"github.com/Dhruv-Sachdev1313/taskflow-Dhruv/internal/server"
 )
 
@@ -38,8 +39,8 @@ func gracefulShutdown(apiServer *http.Server, done chan bool) {
 }
 
 func main() {
-
-	server := server.NewServer()
+	cfg := configs.LoadConfig()
+	server := server.NewServer(cfg)
 
 	// Create a done channel to signal when the shutdown is complete
 	done := make(chan bool, 1)
