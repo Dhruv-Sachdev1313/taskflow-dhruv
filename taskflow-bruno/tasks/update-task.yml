@@ -1,0 +1,24 @@
+info:
+  name: update-task
+  type: http
+  seq: 3
+
+http:
+  method: PATCH
+  url: "{{base_url}}/tasks/{{task_id}}"
+  body:
+    type: json
+    data: |
+      {
+        "status": "in_progress",
+        "priority": "medium"
+      }
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

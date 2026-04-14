@@ -13,6 +13,7 @@ type Config struct {
 	DBUsername string
 	DBPassword string
 	DBSchema   string
+	JWTSecret  string
 }
 
 func LoadConfig() *Config {
@@ -29,6 +30,7 @@ func LoadConfig() *Config {
 		DBUsername: getEnv("DB_USERNAME", "postgres"),
 		DBPassword: getEnv("DB_PASSWORD", ""),
 		DBSchema:   getEnv("DB_SCHEMA", "public"),
+		JWTSecret:  getEnv("JWT_SECRET", ""),
 	}
 }
 

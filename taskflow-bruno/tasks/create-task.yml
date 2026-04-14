@@ -1,0 +1,27 @@
+info:
+  name: create-task
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base_url}}/projects/{{project_id}}/tasks"
+  body:
+    type: json
+    data: |
+      {
+        "title": "New task from Bruno",
+        "description": "Testing task creation",
+        "status": "todo",
+        "priority": "high",
+        "due_date": "2026-05-01"
+      }
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

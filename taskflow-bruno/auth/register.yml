@@ -1,0 +1,31 @@
+info:
+  name: register
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url}}/auth/register"
+  auth: none
+  body:
+    type: json
+    data: |
+      {
+        "name": "New User",
+        "email": "newuser@example.com",
+        "password": "secret123"
+      }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+
+tests:
+  assert:
+    - status: eq 201
+
+script:
+  post-response: |
+    if (res.status === 201) {
+      bru.setEnvVar("token", res.body.token);
+    }

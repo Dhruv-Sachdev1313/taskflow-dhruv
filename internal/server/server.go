@@ -1,6 +1,7 @@
 package server
 
 import (
+	"database/sql"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -13,9 +14,10 @@ import (
 )
 
 type Server struct {
-	port int
-
-	db database.Service
+	port      int
+	db        database.Service
+	rawDB     *sql.DB
+	jwtSecret string
 }
 
 func NewServer(cfg *configs.Config) *http.Server {
@@ -25,16 +27,16 @@ func NewServer(cfg *configs.Config) *http.Server {
 	// Run database migrations on startup
 	database.RunMigrations(db.GetDB())
 
-	NewServer := &Server{
-		port: port,
-
-		db: db,
+	s := &Server{
+		port:      port,
+		db:        db,
+		rawDB:     db.GetDB(),
+		jwtSecret: cfg.JWTSecret,
 	}
 
-	// Declare Server config
 	server := &http.Server{
-		Addr:         fmt.Sprintf(":%d", NewServer.port),
-		Handler:      NewServer.RegisterRoutes(),
+		Addr:         fmt.Sprintf(":%d", s.port),
+		Handler:      s.RegisterRoutes(),
 		IdleTimeout:  time.Minute,
 		ReadTimeout:  10 * time.Second,
 		WriteTimeout: 30 * time.Second,

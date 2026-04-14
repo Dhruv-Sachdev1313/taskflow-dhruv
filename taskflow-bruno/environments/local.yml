@@ -1,0 +1,12 @@
+name: local
+variables:
+  - name: base_url
+    value: http://localhost:8080
+  - name: token
+    value: ""
+  - name: project_id
+    value: b0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11
+  - name: task_id
+    value: c0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11
+  - name: user_id
+    value: a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11

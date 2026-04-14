@@ -1,0 +1,17 @@
+info:
+  name: hello-world
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{base_url}}/"
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+
+tests:
+  assert:
+    - status: eq 200

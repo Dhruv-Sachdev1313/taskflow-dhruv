@@ -5,6 +5,9 @@ import (
 
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
+
+	"github.com/Dhruv-Sachdev1313/taskflow-Dhruv/internal/handler"
+	mw "github.com/Dhruv-Sachdev1313/taskflow-Dhruv/internal/middleware"
 )
 
 func (s *Server) RegisterRoutes() http.Handler {
@@ -20,19 +23,43 @@ func (s *Server) RegisterRoutes() http.Handler {
 		MaxAge:           300,
 	}))
 
+	// ── Public (no auth) ────────────────────────────────────────────
 	e.GET("/", s.HelloWorldHandler)
-
 	e.GET("/health", s.healthHandler)
+
+	// ── Auth (public – no JWT required) ─────────────────────────────
+	authHandler := handler.NewAuthHandler(s.rawDB, s.jwtSecret)
+	authGroup := e.Group("/auth")
+	authGroup.POST("/register", authHandler.Register)
+	authGroup.POST("/login", authHandler.Login)
+
+	// ── Protected (JWT required) ────────────────────────────────────
+	protected := e.Group("")
+	protected.Use(mw.JWTAuth(s.jwtSecret))
+
+	// Projects
+	projectHandler := handler.NewProjectHandler(s.rawDB)
+	protected.GET("/projects", projectHandler.List)
+	protected.POST("/projects", projectHandler.Create)
+	protected.GET("/projects/:id", projectHandler.Get)
+	protected.PATCH("/projects/:id", projectHandler.Update)
+	protected.DELETE("/projects/:id", projectHandler.Delete)
+	protected.GET("/projects/:id/stats", projectHandler.Stats)
+
+	// Tasks (nested under projects for create/list)
+	taskHandler := handler.NewTaskHandler(s.rawDB)
+	protected.GET("/projects/:id/tasks", taskHandler.List)
+	protected.POST("/projects/:id/tasks", taskHandler.Create)
+
+	// Tasks (top-level for update/delete)
+	protected.PATCH("/tasks/:id", taskHandler.Update)
+	protected.DELETE("/tasks/:id", taskHandler.Delete)
 
 	return e
 }
 
 func (s *Server) HelloWorldHandler(c echo.Context) error {
-	resp := map[string]string{
-		"message": "Hello World",
-	}
-
-	return c.JSON(http.StatusOK, resp)
+	return c.JSON(http.StatusOK, map[string]string{"message": "Hello World"})
 }
 
 func (s *Server) healthHandler(c echo.Context) error {

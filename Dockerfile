@@ -1,4 +1,4 @@
-FROM golang:1.24.4-alpine AS build
+FROM golang:1.26.2-alpine AS build
 
 WORKDIR /app
 
@@ -7,9 +7,10 @@ RUN go mod download
 
 COPY . .
 
-RUN go build -o main cmd/api/main.go
+RUN CGO_ENABLED=0 go build -o main cmd/api/main.go
 
-FROM alpine:3.20.1 AS prod
+FROM alpine:3.20 AS prod
+RUN apk add --no-cache ca-certificates
 WORKDIR /app
 COPY --from=build /app/main /app/main
 EXPOSE ${PORT}

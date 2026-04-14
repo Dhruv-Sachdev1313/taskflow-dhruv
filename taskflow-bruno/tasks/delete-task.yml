@@ -1,0 +1,17 @@
+info:
+  name: delete-task
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: "{{base_url}}/tasks/{{task_id}}"
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
