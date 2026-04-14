@@ -45,8 +45,8 @@ Migration files live in `internal/database/migrations/` and are embedded into th
 To add a new migration:
 
 ```bash
-# create a new file following the naming convention
-touch internal/database/migrations/00003_add_something.sql
+# create a migration
+goose create some_migration_name sql
 ```
 
 ## Test Credentials
